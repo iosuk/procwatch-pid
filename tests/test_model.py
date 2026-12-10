@@ -1,3 +1,4 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -44,11 +45,20 @@ class ReadPidTest(unittest.TestCase):
             target.write_text("9182\n", encoding="utf-8")
             self.assertEqual(read_pid(target), 9182)
 
+    def test_reads_noisy_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "app.pid"
+            target.write_text("  9182  worker-a\n", encoding="utf-8")
+            self.assertEqual(read_pid(target), 9182)
+
 
 class PidAliveTest(unittest.TestCase):
     def test_rejects_invalid_pid(self):
         self.assertFalse(pid_alive(0))
         self.assertFalse(pid_alive(-1))
+
+    def test_current_process_is_alive(self):
+        self.assertTrue(pid_alive(os.getpid()))
 
 
 class WatchSpecTest(unittest.TestCase):
